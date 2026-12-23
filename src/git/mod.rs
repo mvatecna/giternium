@@ -12,9 +12,6 @@ use std::{
     process::{Command, Output, Stdio},
 };
 
-/// L'arbre vide, contre lequel on compare un dépôt sans commit.
-pub const EMPTY_TREE: &str = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
-
 pub type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -39,6 +36,12 @@ impl Repo {
             Ok(String::from_utf8_lossy(&output.stdout).trim_end_matches('\n').into())
         };
         Ok(Self { root: run("--show-toplevel")?, git_dir: run("--git-dir")? })
+    }
+
+    /// L'arbre vide, contre lequel on compare un dépôt sans commit. Son identifiant
+    /// dépend du format du dépôt, SHA-1 ou SHA-256.
+    pub fn empty_tree(&self) -> Result<String> {
+        Ok(self.read(&["hash-object", "-t", "tree", "/dev/null"])?.trim().to_owned())
     }
 
     pub fn root(&self) -> &Path {
@@ -145,8 +148,12 @@ pub mod testing {
 
     impl Sandbox {
         pub fn new() -> Self {
+            Self::with_format("sha1")
+        }
+
+        pub fn with_format(format: &str) -> Self {
             let dir = tempfile::tempdir().unwrap();
-            Self::git_in(dir.path(), &["init", "-q", "-b", "main"]);
+            Self::git_in(dir.path(), &["init", "-q", "-b", "main", &format!("--object-format={format}")]);
             for (key, value) in [("user.name", "Test"), ("user.email", "test@example.com"), ("commit.gpgsign", "false")] {
                 Self::git_in(dir.path(), &["config", key, value]);
             }

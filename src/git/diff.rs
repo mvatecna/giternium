@@ -8,7 +8,7 @@ use std::{
 
 use gpui_kit::component::diff::{DiffFile, DiffParseOptions};
 
-use super::{EMPTY_TREE, Repo, Result, is_object_id, stderr};
+use super::{Repo, Result, is_object_id, stderr};
 
 /// Au-delà, on coupe : un patch de cette taille ne se lit plus à l'écran.
 const MAX_PATCH: usize = 40 * 1024 * 1024;
@@ -85,7 +85,10 @@ pub fn patch(repo: &Repo, scope: &Scope, ignore_whitespace: bool) -> Result<Vec<
     };
     match scope {
         Scope::Worktree => {
-            let base = repo.head().unwrap_or_else(|| EMPTY_TREE.into());
+            let base = match repo.head() {
+                Some(head) => head,
+                None => repo.empty_tree()?,
+            };
             worktree(repo, &base, &options)
         }
         Scope::Branch => {
@@ -340,6 +343,18 @@ mod tests {
         let range = Scope::Range { from: first, to: None };
         assert_eq!(load(&sandbox.repo, &range, false).unwrap().files.len(), 2);
         assert!(load(&sandbox.repo, &Scope::Commit("--output=x".into()), false).is_err());
+    }
+
+    #[test]
+    fn both_object_formats_are_read() {
+        for format in ["sha1", "sha256"] {
+            let sandbox = Sandbox::with_format(format);
+            sandbox.write("a.txt", "un\n");
+            let read = |scope| String::from_utf8(patch(&sandbox.repo, &scope, false).unwrap()).unwrap();
+            assert!(read(Scope::Worktree).contains("+un"), "{format} : dépôt sans commit");
+            let first = sandbox.commit("un");
+            assert!(read(Scope::Commit(first)).contains("+un"), "{format} : premier commit");
+        }
     }
 
     #[test]
