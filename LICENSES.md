@@ -1,6 +1,6 @@
 # Licences
 
-Giternium est un outil personnel. Son idée et plusieurs de ses comportements viennent de
+Giternium est sous licence MIT, voir `LICENSE`. Son idée et plusieurs de ses comportements viennent de
 [peek](https://github.com/hyoban/peek), sous licence MIT, reproduite ci-dessous.
 
 La vue Graphe est une écriture originale. Elle s'inspire de l'usage de

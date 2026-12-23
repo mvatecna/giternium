@@ -82,3 +82,7 @@ cargo test
 | `src/changes.rs`, `files.rs`, `graph_view.rs`, `history.rs` | les vues |
 | `src/chat.rs`, `claude.rs` | le panneau Claude et l'appel à Claude Code |
 | `src/terminal.rs`, `lsp.rs` | le terminal et les serveurs de langage |
+
+## Licence
+
+[MIT](LICENSE). Les mentions des projets dont Giternium s'inspire sont dans [LICENSES.md](LICENSES.md).

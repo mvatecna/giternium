@@ -10,7 +10,7 @@ app=build/Giternium.app
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp target/release/giternium "$app/Contents/MacOS/giternium"
-cp LICENSES.md "$app/Contents/Resources/"
+cp LICENSE LICENSES.md "$app/Contents/Resources/"
 
 icons=$(mktemp -d)/giternium.iconset
 mkdir -p "$icons"
