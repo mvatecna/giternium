@@ -1,0 +1,44 @@
+[package]
+name = "giternium"
+version = "0.1.0"
+edition = "2024"
+description = "Un client git natif pour macOS : diffs, fichiers et graphe."
+license = "MIT"
+publish = false
+
+[features]
+default = []
+# Pilote de test : captures et clics scriptés, jamais dans l'app livrée.
+driver = ["gpui-kit/driver"]
+
+[dependencies]
+gpui-kit = { version = "1.1.0", features = [
+  "tree-sitter-rust", "tree-sitter-toml", "tree-sitter-markdown", "tree-sitter-markdown-inline",
+  "tree-sitter-javascript", "tree-sitter-typescript", "tree-sitter-tsx", "tree-sitter-html",
+  "tree-sitter-css", "tree-sitter-bash", "tree-sitter-yaml", "tree-sitter-python",
+  "tree-sitter-go", "tree-sitter-php", "tree-sitter-swift", "tree-sitter-kotlin", "tree-sitter-sql",
+] }
+alacritty_terminal = "0.26"
+anyhow = "1"
+dirs = "6"
+libc = "0.2"
+lsp-types = "0.97"
+notify = "8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+smol = "2"
+
+[dev-dependencies]
+gpui-kit = { version = "1.1.0", features = ["test-support"] }
+tempfile = "3"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
